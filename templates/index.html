@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Voice Converter{% endblock %}
+
+{% block content %}
+<div class="text-center my-5">
+    <h1 class="display-4">Welcome to Voice Converter</h1>
+    <p class="lead">Convert text to voice or change your voice easily!</p>
+</div>
+
+<div class="row justify-content-center">
+    <!-- Text to Voice Card -->
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="card-title">Text to Voice</h5>
+                <p class="card-text">Paste your text and convert it to multiple voice options.</p>
+                <a href="{% url 'text_to_voice' %}" class="btn btn-primary">Go to Text-to-Voice</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice to Voice Card -->
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm">
+            <div class="card-body text-center">
+                <h5 class="card-title">Voice to Voice</h5>
+                <p class="card-text">Upload your audio file and change it to another voice style.</p>
+                <a href="{% url 'voice_to_voice' %}" class="btn btn-primary">Go to Voice-to-Voice</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="text-center mt-5">
+    {% if user.is_authenticated %}
+        <h5>Hello, {{ user.username }}! Visit your <a href="{% url 'profile' %}">profile</a>.</h5>
+    {% else %}
+        <h5>Please <a href="{% url 'login' %}">login</a> or <a href="{% url 'register' %}">register</a> to get started.</h5>
+    {% endif %}
+</div>
+{% endblock %}

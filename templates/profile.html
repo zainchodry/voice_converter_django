@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        font-family: "Poppins", sans-serif;
+    }
+
+    .profile-card {
+        background: #fff;
+        max-width: 550px;
+        margin: 60px auto;
+        padding: 35px;
+        border-radius: 20px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        animation: fadeIn 0.8s ease-in-out;
+        text-align: center;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-card h2 {
+        font-weight: 700;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .profile-img {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 5px solid #2575fc;
+        margin-bottom: 20px;
+        transition: .3s ease-in-out;
+    }
+
+    .profile-img:hover {
+        transform: scale(1.05);
+        border-color: #6a11cb;
+    }
+
+    .profile-details p {
+        font-size: 16px;
+        background: #f7f7f7;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 12px;
+        box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+    }
+
+    .btn-edit {
+        display: inline-block;
+        padding: 12px 25px;
+        background: #2575fc;
+        color: #fff;
+        border-radius: 12px;
+        text-decoration: none;
+        margin-top: 20px;
+        transition: .3s;
+        font-size: 16px;
+        font-weight: 500;
+    }
+
+    .btn-edit:hover {
+        background: #6a11cb;
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="profile-card">
+    <h2>Your Profile</h2>
+
+    {% if user.profile.image %}
+        <img src="{{ user.profile.image.url }}" alt="Profile picture" class="profile-img">
+    {% else %}
+        <img src="https://cdn-icons-png.flaticon.com/512/847/847969.png" class="profile-img">
+    {% endif %}
+
+    <div class="profile-details">
+        <p><strong>Username:</strong> {{ user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+    </div>
+
+    <a href="{% url 'edit_profile' %}" class="btn-edit">Edit Profile</a>
+</div>
+
+{% endblock %}

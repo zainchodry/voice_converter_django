@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #2575fc, #6a11cb);
+        font-family: "Poppins", sans-serif;
+    }
+
+    .voice-card {
+        background: #fff;
+        padding: 35px;
+        max-width: 650px;
+        margin: 50px auto;
+        border-radius: 18px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.15);
+        animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .voice-card h2 {
+        text-align: center;
+        font-weight: 700;
+        margin-bottom: 25px;
+        color: #333;
+    }
+
+    /* Textarea Style */
+    .voice-card textarea, 
+    .voice-card input[type="text"] {
+        width: 100%;
+        padding: 14px;
+        min-height: 130px;
+        border-radius: 12px;
+        border: 1px solid #ccc;
+        font-size: 15px;
+        transition: .3s;
+        resize: vertical;
+    }
+
+    .voice-card textarea:focus,
+    .voice-card input:focus {
+        border-color: #2575fc;
+        box-shadow: 0 0 8px rgba(37,117,252,0.4);
+    }
+
+    /* Button */
+    .btn-convert {
+        width: 100%;
+        background: #2575fc;
+        color: white;
+        border: none;
+        padding: 12px;
+        font-size: 16px;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: .3s;
+        cursor: pointer;
+        margin-top: 10px;
+    }
+
+    .btn-convert:hover {
+        background: #6a11cb;
+        transform: translateY(-2px);
+    }
+
+    /* Audio section */
+    .audio-section {
+        margin-top: 25px;
+        background: #f7f7f7;
+        padding: 18px;
+        border-radius: 12px;
+    }
+
+    /* Link */
+    .voice-link {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+        text-decoration: none;
+        font-weight: 600;
+        color: #2575fc;
+        transition: .3s;
+    }
+
+    .voice-link:hover {
+        color: #6a11cb;
+    }
+</style>
+
+<div class="voice-card">
+    <h2>Text to Voice</h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit" class="btn-convert">Convert</button>
+    </form>
+
+    {% if audio_url %}
+    <div class="audio-section">
+        <h4>Generated Audio:</h4>
+        <audio controls style="width:100%; margin-top:10px;">
+            <source src="{{ audio_url }}" type="audio/mp3">
+        </audio>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'voice_to_voice' %}" class="voice-link">Go to Voice to Voice →</a>
+</div>
+
+{% endblock %}

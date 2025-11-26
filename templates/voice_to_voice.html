@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #6a11cb, #2575fc);
+        font-family: "Poppins", sans-serif;
+    }
+
+    .voice-card {
+        background: #fff;
+        padding: 40px;
+        max-width: 650px;
+        margin: 60px auto;
+        border-radius: 20px;
+        box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+        animation: slideUp .7s ease;
+    }
+
+    @keyframes slideUp {
+        from { opacity:0; transform: translateY(40px); }
+        to   { opacity:1; transform: translateY(0); }
+    }
+
+    h2 {
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 25px;
+        color: #333;
+    }
+
+    .btn-main {
+        width: 100%;
+        background: linear-gradient(90deg,#2575fc,#6a11cb);
+        color: white;
+        padding: 14px;
+        font-size: 17px;
+        border: none;
+        border-radius: 12px;
+        margin-top: 15px;
+        transition: .3s ease;
+        cursor: pointer;
+        font-weight: 600;
+    }
+    .btn-main:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+
+    /* Recording Button */
+    #recordBtn {
+        width: 100%;
+        padding: 14px;
+        margin-top: 15px;
+        font-size: 17px;
+        border-radius: 12px;
+        font-weight: 600;
+        background: #ff4141;
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        transition: .3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    #recordBtn.recording {
+        animation: pulse 1.3s infinite;
+        background: #d10000;
+    }
+
+    @keyframes pulse {
+        0%   { transform: scale(1); }
+        50%  { transform: scale(1.05); }
+        100% { transform: scale(1); }
+    }
+
+    /* Audio preview */
+    .audio-box {
+        background: #f2f2f2;
+        padding: 20px;
+        border-radius: 12px;
+        margin-top: 30px;
+    }
+
+    .switch-link {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+        font-weight: 600;
+        color: #2575fc;
+        text-decoration: none;
+    }
+    .switch-link:hover {
+        color: #6a11cb;
+    }
+</style>
+
+<div class="voice-card">
+    <h2>🎙 Voice-to-Voice Converter</h2>
+
+    <form id="voiceForm" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <button type="submit" class="btn-main">Upload & Convert File</button>
+    </form>
+
+    <!-- Live Recording Button -->
+    <button id="recordBtn">🎤 Start Live Recording</button>
+
+    {% if converted_url %}
+    <div class="audio-box">
+        <h4>Converted Audio Output:</h4>
+        <audio controls style="width:100%; margin-top:10px;">
+            <source src="{{ converted_url }}" type="audio/mp3">
+        </audio>
+    </div>
+    {% endif %}
+
+    <a href="{% url 'text_to_voice' %}" class="switch-link">Go to Text-to-Voice →</a>
+</div>
+
+
+<script>
+let recordBtn = document.getElementById("recordBtn");
+let mediaRecorder;
+let audioChunks = [];
+
+recordBtn.addEventListener("click", async () => {
+
+    if (!mediaRecorder || mediaRecorder.state === "inactive") {
+        // Start Recording
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream);
+
+        mediaRecorder.ondataavailable = e => {
+            audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = async () => {
+            // Convert chunks to file
+            const blob = new Blob(audioChunks, { type: "audio/wav" });
+            audioChunks = [];
+            const file = new File([blob], "live_recording.wav", { type: "audio/wav" });
+
+            const formData = new FormData();
+            formData.append("voice_type", document.querySelector("select[name='voice_type']").value);
+            formData.append("audio_file", file);
+            formData.append("csrfmiddlewaretoken", "{{ csrf_token }}");
+
+            // Upload to Django
+            await fetch("{% url 'voice_to_voice' %}", {
+                method: "POST",
+                body: formData
+            });
+
+            location.reload();
+        };
+
+        mediaRecorder.start();
+        recordBtn.innerHTML = "⏹ Stop Recording";
+        recordBtn.classList.add("recording");
+
+    } else if (mediaRecorder.state === "recording") {
+        // Stop Recording
+        mediaRecorder.stop();
+        recordBtn.innerHTML = "🎤 Start Live Recording";
+        recordBtn.classList.remove("recording");
+    }
+});
+</script>
+
+{% endblock %}
